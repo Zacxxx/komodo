@@ -1,0 +1,71 @@
+name: komodo
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      KOMODO_API_PORT: 4000
+      KOMODO_WEB_ORIGIN: http://localhost:3000
+      RUST_LOG: komodo_api=info,tower_http=info
+    ports:
+      - "4000:4000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:4000/healthz || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  renderer:
+    build: services/renderer
+    environment:
+      RENDERER_PORT: 4100
+      RENDERER_ALLOW_REMOTE_ASSETS: "false"
+    ports:
+      - "4100:4100"
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
+  postgres:
+    image: postgres:17-alpine
+    profiles: ["persistence"]
+    environment:
+      POSTGRES_USER: komodo
+      POSTGRES_PASSWORD: komodo
+      POSTGRES_DB: komodo
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  minio:
+    image: minio/minio:RELEASE.2025-06-13T11-33-47Z
+    profiles: ["persistence"]
+    command: server /data --console-address :9001
+    environment:
+      MINIO_ROOT_USER: komodo
+      MINIO_ROOT_PASSWORD: change-me-now
+    volumes:
+      - minio-data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+
+volumes:
+  postgres-data:
+  minio-data:
