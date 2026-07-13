@@ -21,24 +21,31 @@ impl IntoResponse for ApiError {
         let (status, body) = match self {
             Self::NotFound(resource) => (
                 StatusCode::NOT_FOUND,
-                ErrorBody { code: "not_found", message: format!("{resource} was not found") },
+                ErrorBody {
+                    code: "not_found",
+                    message: format!("{resource} was not found"),
+                },
             ),
             Self::Conflict { expected, actual } => (
                 StatusCode::CONFLICT,
-                ErrorBody { code: "version_conflict", message: format!("expected version {expected}, current version is {actual}") },
+                ErrorBody {
+                    code: "version_conflict",
+                    message: format!("expected version {expected}, current version is {actual}"),
+                },
             ),
             Self::Invalid(error) => (
                 StatusCode::UNPROCESSABLE_ENTITY,
-                ErrorBody { code: "invalid_command", message: error.to_string() },
+                ErrorBody {
+                    code: "invalid_command",
+                    message: error.to_string(),
+                },
             ),
         };
         (status, Json(body)).into_response()
     }
 }
-
 impl From<DomainError> for ApiError {
     fn from(value: DomainError) -> Self {
         Self::Invalid(value)
     }
 }
-

@@ -16,7 +16,6 @@ pub struct Book {
     pub chapters: Vec<Chapter>,
     pub design: DesignTokens,
 }
-
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum BookStatus {
@@ -81,4 +80,3 @@ pub struct VersionedBook {
     pub version: u64,
     pub book: Book,
 }
-

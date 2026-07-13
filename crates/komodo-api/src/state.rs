@@ -42,7 +42,8 @@ fn seed_book() -> Book {
         title: "The Atlas of Small Things".into(),
         subtitle: "Notes on attention, objects, and place".into(),
         author: "Mara Venn".into(),
-        description: "An illustrated essay collection about the overlooked textures of daily life.".into(),
+        description: "An illustrated essay collection about the overlooked textures of daily life."
+            .into(),
         status: BookStatus::Draft,
         updated_at: Utc::now(),
         chapters: vec![Chapter {
@@ -51,7 +52,8 @@ fn seed_book() -> Book {
             title: "Borrowed Light".into(),
             kind: ChapterKind::Chapter,
             master: PageMaster::ChapterOpener,
-            content: "# Borrowed Light\n\nMorning light enters the room without ownership.\n".into(),
+            content: "# Borrowed Light\n\nMorning light enters the room without ownership.\n"
+                .into(),
             word_count: 8,
         }],
         design: DesignTokens {
@@ -67,4 +69,3 @@ fn seed_book() -> Book {
         },
     }
 }
-

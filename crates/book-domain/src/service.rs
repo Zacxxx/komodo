@@ -133,8 +133,12 @@ fn set_design_token(book: &mut Book, token: DesignToken, value: &Value) -> Resul
         }
         DesignToken::BodySize => book.design.body_size = number(value, token)?.clamp(6.0, 32.0),
         DesignToken::LineHeight => book.design.line_height = number(value, token)?.clamp(1.0, 3.0),
-        DesignToken::PageMargin => book.design.page_margin = number(value, token)?.clamp(0.0, 180.0),
-        DesignToken::ParagraphGap => book.design.paragraph_gap = number(value, token)?.clamp(0.0, 72.0),
+        DesignToken::PageMargin => {
+            book.design.page_margin = number(value, token)?.clamp(0.0, 180.0)
+        }
+        DesignToken::ParagraphGap => {
+            book.design.paragraph_gap = number(value, token)?.clamp(0.0, 72.0)
+        }
         DesignToken::TitleScale => book.design.title_scale = number(value, token)?.clamp(1.0, 8.0),
     }
     Ok(())
@@ -168,7 +172,10 @@ fn apply_theme(book: &mut Book, theme: ThemeId) {
 }
 
 pub fn count_words(content: &str) -> usize {
-    content.split_whitespace().filter(|word| word.chars().any(char::is_alphanumeric)).count()
+    content
+        .split_whitespace()
+        .filter(|word| word.chars().any(char::is_alphanumeric))
+        .count()
 }
 
 pub fn slugify(value: &str) -> String {
@@ -185,7 +192,11 @@ pub fn slugify(value: &str) -> String {
             separator = true;
         }
     }
-    if slug.is_empty() { "untitled".into() } else { slug }
+    if slug.is_empty() {
+        "untitled".into()
+    } else {
+        slug
+    }
 }
 
 #[cfg(test)]
@@ -223,17 +234,46 @@ mod tests {
     #[test]
     fn creates_and_moves_chapters() {
         let mut book = fixture();
-        apply_command(&mut book, &BookCommand::CreateChapter { title: "One".into(), after_chapter_id: None }).unwrap();
-        apply_command(&mut book, &BookCommand::CreateChapter { title: "Two".into(), after_chapter_id: None }).unwrap();
+        apply_command(
+            &mut book,
+            &BookCommand::CreateChapter {
+                title: "One".into(),
+                after_chapter_id: None,
+            },
+        )
+        .unwrap();
+        apply_command(
+            &mut book,
+            &BookCommand::CreateChapter {
+                title: "Two".into(),
+                after_chapter_id: None,
+            },
+        )
+        .unwrap();
         let second = book.chapters[1].id;
-        apply_command(&mut book, &BookCommand::MoveChapter { chapter_id: second, target_index: 0 }).unwrap();
+        apply_command(
+            &mut book,
+            &BookCommand::MoveChapter {
+                chapter_id: second,
+                target_index: 0,
+            },
+        )
+        .unwrap();
         assert_eq!(book.chapters[0].title, "Two");
     }
 
     #[test]
     fn rejects_empty_titles_without_partial_mutation() {
         let mut book = fixture();
-        let result = apply_command(&mut book, &BookCommand::UpdateMetadata { patch: MetadataPatch { title: Some("  ".into()), ..Default::default() } });
+        let result = apply_command(
+            &mut book,
+            &BookCommand::UpdateMetadata {
+                patch: MetadataPatch {
+                    title: Some("  ".into()),
+                    ..Default::default()
+                },
+            },
+        );
         assert_eq!(result, Err(DomainError::EmptyTitle));
         assert_eq!(book.title, "Fixture");
     }
@@ -241,8 +281,14 @@ mod tests {
     #[test]
     fn clamps_numeric_design_inputs() {
         let mut book = fixture();
-        apply_command(&mut book, &BookCommand::SetDesignToken { token: DesignToken::BodySize, value: Value::from(100) }).unwrap();
+        apply_command(
+            &mut book,
+            &BookCommand::SetDesignToken {
+                token: DesignToken::BodySize,
+                value: Value::from(100),
+            },
+        )
+        .unwrap();
         assert_eq!(book.design.body_size, 32.0);
     }
 }
-

@@ -3,7 +3,10 @@ use std::{convert::Infallible, time::Duration};
 use axum::{
     Json, Router,
     extract::{Path, State},
-    response::{IntoResponse, Sse, sse::{Event, KeepAlive}},
+    response::{
+        IntoResponse, Sse,
+        sse::{Event, KeepAlive},
+    },
     routing::{get, post},
 };
 use book_domain::{Book, CommandEnvelope, VersionedBook, apply_command};
@@ -59,13 +62,24 @@ impl From<&Book> for BookSummary {
 
 async fn list_books(State(state): State<AppState>) -> Json<Vec<BookSummary>> {
     let books = state.books.read().await;
-    Json(books.values().map(|record| BookSummary::from(&record.book)).collect())
+    Json(
+        books
+            .values()
+            .map(|record| BookSummary::from(&record.book))
+            .collect(),
+    )
 }
 
-async fn get_book(State(state): State<AppState>, Path(book_id): Path<Uuid>) -> Result<Json<VersionedBook>, ApiError> {
+async fn get_book(
+    State(state): State<AppState>,
+    Path(book_id): Path<Uuid>,
+) -> Result<Json<VersionedBook>, ApiError> {
     let books = state.books.read().await;
     let record = books.get(&book_id).ok_or(ApiError::NotFound("book"))?;
-    Ok(Json(VersionedBook { version: record.version, book: record.book.clone() }))
+    Ok(Json(VersionedBook {
+        version: record.version,
+        book: record.book.clone(),
+    }))
 }
 
 #[derive(Serialize)]
@@ -99,12 +113,17 @@ async fn execute_command(
         }));
     }
     if envelope.expected_version != record.version {
-        return Err(ApiError::Conflict { expected: envelope.expected_version, actual: record.version });
+        return Err(ApiError::Conflict {
+            expected: envelope.expected_version,
+            actual: record.version,
+        });
     }
 
     apply_command(&mut record.book, &envelope.command)?;
     record.version += 1;
-    record.processed_commands.insert(envelope.id, record.version);
+    record
+        .processed_commands
+        .insert(envelope.id, record.version);
 
     Ok(Json(CommandResult {
         command_id: envelope.id,
@@ -128,7 +147,11 @@ async fn inspect_render(
 ) -> Result<Json<Value>, ApiError> {
     let books = state.books.read().await;
     let record = books.get(&book_id).ok_or(ApiError::NotFound("book"))?;
-    let chapters = record.book.chapters.iter().filter(|chapter| request.chapter_id.is_none_or(|id| id == chapter.id));
+    let chapters = record
+        .book
+        .chapters
+        .iter()
+        .filter(|chapter| request.chapter_id.is_none_or(|id| id == chapter.id));
     let mut diagnostics = Vec::new();
     for chapter in chapters {
         if chapter.content.contains("::: figure") && !chapter.content.contains("alt:") {
@@ -138,7 +161,9 @@ async fn inspect_render(
             diagnostics.push(json!({ "code": "layout.long_unbreakable_line", "severity": "notice", "chapterId": chapter.id, "message": "A long source line may overflow narrow page masters" }));
         }
     }
-    Ok(Json(json!({ "bookId": book_id, "version": record.version, "diagnostics": diagnostics, "status": "inspected" })))
+    Ok(Json(
+        json!({ "bookId": book_id, "version": record.version, "diagnostics": diagnostics, "status": "inspected" }),
+    ))
 }
 
 #[derive(Deserialize)]
@@ -162,7 +187,10 @@ async fn agent_message(
     ];
     let stream = stream::iter(events.into_iter().map(|payload| {
         let event_type = payload["type"].as_str().unwrap_or("message").to_owned();
-        Ok(Event::default().event(event_type).json_data(payload).expect("serializable event"))
+        Ok(Event::default()
+            .event(event_type)
+            .json_data(payload)
+            .expect("serializable event"))
     }));
     Ok(Sse::new(stream).keep_alive(KeepAlive::new().interval(Duration::from_secs(15))))
 }

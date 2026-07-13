@@ -20,7 +20,11 @@ pub struct CodexAppServer {
 }
 
 impl CodexAppServer {
-    pub async fn spawn(executable: &str, extra_args: &[String], cwd: &Path) -> anyhow::Result<Self> {
+    pub async fn spawn(
+        executable: &str,
+        extra_args: &[String],
+        cwd: &Path,
+    ) -> anyhow::Result<Self> {
         let mut command = Command::new(executable);
         command
             .args(["app-server", "--listen", "stdio://"])
@@ -30,9 +34,17 @@ impl CodexAppServer {
             .stdout(Stdio::piped())
             .stderr(Stdio::inherit())
             .kill_on_drop(true);
-        let mut child = command.spawn().context("failed to start Codex App Server")?;
-        let stdin = child.stdin.take().context("Codex App Server stdin was not piped")?;
-        let stdout = child.stdout.take().context("Codex App Server stdout was not piped")?;
+        let mut child = command
+            .spawn()
+            .context("failed to start Codex App Server")?;
+        let stdin = child
+            .stdin
+            .take()
+            .context("Codex App Server stdin was not piped")?;
+        let stdout = child
+            .stdout
+            .take()
+            .context("Codex App Server stdout was not piped")?;
         let mut server = Self {
             _child: child,
             stdin,
@@ -60,10 +72,15 @@ impl CodexAppServer {
     }
 
     pub async fn list_models(&mut self) -> anyhow::Result<Value> {
-        self.request("model/list", json!({ "limit": 50, "includeHidden": false })).await
+        self.request("model/list", json!({ "limit": 50, "includeHidden": false }))
+            .await
     }
 
-    pub async fn start_thread(&mut self, cwd: &Path, model: Option<&str>) -> anyhow::Result<String> {
+    pub async fn start_thread(
+        &mut self,
+        cwd: &Path,
+        model: Option<&str>,
+    ) -> anyhow::Result<String> {
         let mut params = json!({ "cwd": cwd.to_string_lossy() });
         if let Some(model) = model {
             params["model"] = Value::String(model.to_owned());
@@ -87,8 +104,16 @@ impl CodexAppServer {
         .await
     }
 
-    pub async fn interrupt_turn(&mut self, thread_id: &str, turn_id: &str) -> anyhow::Result<Value> {
-        self.request("turn/interrupt", json!({ "threadId": thread_id, "turnId": turn_id })).await
+    pub async fn interrupt_turn(
+        &mut self,
+        thread_id: &str,
+        turn_id: &str,
+    ) -> anyhow::Result<Value> {
+        self.request(
+            "turn/interrupt",
+            json!({ "threadId": thread_id, "turnId": turn_id }),
+        )
+        .await
     }
 
     pub async fn next_notification(&mut self) -> anyhow::Result<Value> {
@@ -106,14 +131,18 @@ impl CodexAppServer {
     async fn request(&mut self, method: &str, params: Value) -> anyhow::Result<Value> {
         let id = self.next_id;
         self.next_id += 1;
-        self.write_message(&json!({ "method": method, "id": id, "params": params })).await?;
+        self.write_message(&json!({ "method": method, "id": id, "params": params }))
+            .await?;
         loop {
             let message = self.read_message().await?;
             if message.get("id").and_then(Value::as_u64) == Some(id) {
                 if let Some(error) = message.get("error") {
                     bail!("Codex App Server {method} failed: {error}");
                 }
-                return message.get("result").cloned().context("response did not include result");
+                return message
+                    .get("result")
+                    .cloned()
+                    .context("response did not include result");
             }
             if message.get("id").is_none() {
                 self.queued_notifications.push_back(message);
@@ -122,7 +151,8 @@ impl CodexAppServer {
     }
 
     async fn notify(&mut self, method: &str, params: Value) -> anyhow::Result<()> {
-        self.write_message(&json!({ "method": method, "params": params })).await
+        self.write_message(&json!({ "method": method, "params": params }))
+            .await
     }
 
     async fn write_message(&mut self, message: &Value) -> anyhow::Result<()> {

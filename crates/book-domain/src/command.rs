@@ -11,7 +11,6 @@ pub struct CommandEnvelope {
     pub source: CommandSource,
     pub command: BookCommand,
 }
-
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum CommandSource {
@@ -109,4 +108,3 @@ impl BookCommand {
         }
     }
 }
-
