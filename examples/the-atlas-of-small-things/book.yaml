@@ -1,0 +1,21 @@
+$schema: ../../schemas/book.schema.json
+format: komodo.book/v1alpha1
+book:
+  title: The Atlas of Small Things
+  subtitle: Notes on attention, objects, and place
+  author: Mara Venn
+  language: en
+  description: An illustrated essay collection about the overlooked textures of daily life.
+chapters:
+  - id: opening-note
+    file: content/00-opening-note.md
+    kind: frontmatter
+    master: frontmatter
+  - id: borrowed-light
+    file: content/01-borrowed-light.md
+    kind: chapter
+    master: chapter-opener
+design:
+  theme: quiet-editorial
+  tokens: design/tokens.json
+outputs: [web, pdf, epub]

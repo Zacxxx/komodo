@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://komodo.pub/schemas/commands/envelope.schema.json",
+  "title": "Komodo command envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "bookId", "expectedVersion", "source", "command"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "bookId": { "type": "string", "format": "uuid" },
+    "expectedVersion": { "type": "integer", "minimum": 1 },
+    "source": { "enum": ["human", "agent", "api"] },
+    "command": {
+      "oneOf": [
+        { "$ref": "#/$defs/updateMetadata" },
+        { "$ref": "#/$defs/createChapter" },
+        { "$ref": "#/$defs/replaceContent" },
+        { "$ref": "#/$defs/setToken" },
+        { "$ref": "#/$defs/applyTheme" }
+      ]
+    }
+  },
+  "$defs": {
+    "updateMetadata": {
+      "type": "object",
+      "required": ["type", "patch"],
+      "properties": { "type": { "const": "book.metadata.update" }, "patch": { "type": "object" } }
+    },
+    "createChapter": {
+      "type": "object",
+      "required": ["type", "title"],
+      "properties": {
+        "type": { "const": "chapter.create" },
+        "title": { "type": "string", "minLength": 1 },
+        "afterChapterId": { "type": "string", "format": "uuid" }
+      }
+    },
+    "replaceContent": {
+      "type": "object",
+      "required": ["type", "chapterId", "content"],
+      "properties": {
+        "type": { "const": "chapter.content.replace" },
+        "chapterId": { "type": "string", "format": "uuid" },
+        "content": { "type": "string" }
+      }
+    },
+    "setToken": {
+      "type": "object",
+      "required": ["type", "token", "value"],
+      "properties": {
+        "type": { "const": "design.token.set" },
+        "token": {
+          "enum": [
+            "accent",
+            "paper",
+            "ink",
+            "displayFont",
+            "bodySize",
+            "lineHeight",
+            "pageMargin",
+            "paragraphGap",
+            "titleScale"
+          ]
+        },
+        "value": {}
+      }
+    },
+    "applyTheme": {
+      "type": "object",
+      "required": ["type", "themeId"],
+      "properties": {
+        "type": { "const": "design.theme.apply" },
+        "themeId": { "enum": ["quiet-editorial", "field-notes", "modernist"] }
+      }
+    }
+  }
+}

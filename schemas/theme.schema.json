@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://komodo.pub/schemas/theme.schema.json",
+  "title": "Komodo theme manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "id", "name", "version", "tokens", "masters"],
+  "properties": {
+    "format": { "const": "komodo.theme/v1alpha1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "tokens": { "type": "object" },
+    "masters": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "pattern": "^.+\\.css$" }
+    },
+    "components": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "pattern": "^.+\\.css$" }
+    }
+  }
+}

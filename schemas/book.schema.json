@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://komodo.pub/schemas/book.schema.json",
+  "title": "Komodo book manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "book", "chapters", "design", "outputs"],
+  "properties": {
+    "$schema": { "type": "string", "format": "uri-reference" },
+    "format": { "const": "komodo.book/v1alpha1" },
+    "book": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "author", "language"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "subtitle": { "type": "string" },
+        "author": { "type": "string", "minLength": 1 },
+        "language": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
+        "description": { "type": "string" },
+        "isbn": { "type": "string" }
+      }
+    },
+    "chapters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "file", "kind", "master"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "file": { "type": "string", "pattern": "^content/.+\\.md$" },
+          "kind": { "enum": ["frontmatter", "chapter", "backmatter"] },
+          "master": { "enum": ["frontmatter", "chapter-opener", "body", "full-bleed"] }
+        }
+      }
+    },
+    "design": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["theme", "tokens"],
+      "properties": {
+        "theme": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "tokens": { "type": "string", "pattern": "^design/.+\\.json$" }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["web", "pdf", "epub"] }
+    }
+  }
+}
